@@ -1,0 +1,152 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: var(--font-geist-sans);
+  --font-heading: var(--font-geist-sans);
+  --color-warning: var(--warning);
+  --color-chart-line: var(--chart-line);
+  --color-chart-bar: var(--chart-bar);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  /* Warm neutral paper, one emerald accent. Text pairs all clear 4.5:1. */
+  --background: #fafaf7;
+  --foreground: #191c1a;
+  --card: #ffffff;
+  --card-foreground: #191c1a;
+  --popover: #ffffff;
+  --popover-foreground: #191c1a;
+  --primary: #047857;
+  --primary-foreground: #ffffff;
+  --secondary: #f1f1ec;
+  --secondary-foreground: #191c1a;
+  --muted: #f4f4ef;
+  --muted-foreground: #5c625e;
+  --accent: #eef0ea;
+  --accent-foreground: #191c1a;
+  --destructive: #b42318;
+  --warning: #8a5300;
+  --border: #e3e4dd;
+  --input: #c9ccc4;
+  --ring: #047857;
+  --chart-line: #047857;
+  --chart-bar: #c3c8c1;
+  --radius: 0.5rem;
+  color-scheme: light;
+}
+
+.dark {
+  --background: #111312;
+  --foreground: #eceeea;
+  --card: #181b19;
+  --card-foreground: #eceeea;
+  --popover: #1d201e;
+  --popover-foreground: #eceeea;
+  --primary: #34c796;
+  --primary-foreground: #06251a;
+  --secondary: #242826;
+  --secondary-foreground: #eceeea;
+  --muted: #1f2321;
+  --muted-foreground: #a3aaa5;
+  --accent: #282d2a;
+  --accent-foreground: #eceeea;
+  --destructive: #ff8f85;
+  --warning: #f0b35a;
+  --border: #2b302d;
+  --input: #454c48;
+  --ring: #34c796;
+  --chart-line: #10a37a;
+  --chart-bar: #4a524d;
+  color-scheme: dark;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    @apply font-sans;
+    /* Keep focused fields clear of the sticky header and the phone result bar. */
+    scroll-padding-block: 5rem 7rem;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-variant-numeric: tabular-nums;
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  button:not(:disabled), summary, select {
+    cursor: pointer;
+  }
+  summary {
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  :root, .dark {
+    --background: #ffffff;
+    --foreground: #000000;
+    --card: #ffffff;
+    --muted: #ffffff;
+    --muted-foreground: #444444;
+    --border: #cccccc;
+    color-scheme: light;
+  }
+  @page {
+    margin: 16mm;
+  }
+  figcaption span {
+    print-color-adjust: exact;
+  }
+  details, figure {
+    break-inside: avoid;
+  }
+}
