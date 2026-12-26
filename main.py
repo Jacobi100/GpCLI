@@ -1,5 +1,5 @@
 from calculator import calculate_gp, calculate_cgpa
-from category import get_morale_message
+from category import result_class
 from grading import convert_grade_point
 
 
@@ -72,8 +72,7 @@ def main():
     if check_cgpa:
         semester2_courses = course_details()
         cgpa = calculate_cgpa(semester1_courses, semester2_courses)
-        print(f"Your CGPA for the session is \n{cgpa}")
-        print(get_morale_message(cgpa))
+        print(f"Your CGPA for the session is \n{cgpa} ({result_class(cgpa)})")
 
 
 if __name__ == "__main__":
