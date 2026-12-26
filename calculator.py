@@ -6,7 +6,7 @@ def calculate_gp(courses: list[dict]):
     Args :  Calculate GPA for a single semester.
  
     Each course dict must have:
-     'units' (int): credit units
+     'course_units' (int): credit units
     'grade' (str): letter grade e.g. 'A', 'B'
     """
     total_course_units = 0

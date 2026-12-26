@@ -7,6 +7,8 @@ def result_class(cgpa:float):
 # Third Class Honours (CGPA: 1.50 - 2.39)
 # Pass (CGPA: 1.00 - 1.49)
 
+    if cgpa > 5.00 or cgpa < 0:
+        return "Invalid"
 
     if cgpa >= 4.50 : 
         return "First Class"
@@ -20,9 +22,6 @@ def result_class(cgpa:float):
         return "Pass"
     else:
         return "Fail"
-
-    if cgpa > 5.00 and cgpa < 1.00: 
-        return "Invalid"    
 
 
 first_class_quotes = [

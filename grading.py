@@ -11,5 +11,5 @@ def convert_grade_point(grade):
     """Convert grade letter to its equivalent point value"""
     grade = grade.strip().upper()
     if grade not in grade_point : 
-        raise ValueError(f"Invalid grade '{grade}'.Instead use {" ,".join(grade_point.keys())}  ")
+        raise ValueError(f"Invalid grade '{grade}'. Use one of: {', '.join(grade_point)}")
     return grade_point[grade]    
