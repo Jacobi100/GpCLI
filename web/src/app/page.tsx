@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Route, Sigma, SlidersHorizontal } from "lucide-react";
 import { GradePlayground } from "@/components/landing/grade-playground";
+import { Headline } from "@/components/landing/headline";
 import { Reveal } from "@/components/motion/reveal";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -28,9 +29,7 @@ export default function Home() {
     <div className="mx-auto max-w-6xl px-4 sm:px-6">
       <div className="grid items-center gap-12 pt-10 pb-14 sm:pt-16 sm:pb-20 lg:grid-cols-2 lg:gap-14 lg:py-20 xl:gap-20">
         <div>
-          <h1 className="rise text-[2.5rem] leading-[1.05] font-semibold tracking-tight text-balance sm:text-6xl lg:text-[3.5rem] xl:text-6xl">
-            Your academic performance, calculated simply
-          </h1>
+          <Headline />
           <p className="rise mt-6 max-w-[44ch] text-lg text-balance text-muted-foreground [--rise:1]">
             Work out your GPA or CGPA on any university&apos;s grading scale. Enter your courses, units and grades, and see
             the result with its working.
