@@ -30,11 +30,14 @@ export function SiteHeader() {
                 href={href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "relative flex h-14 items-center px-2.5 text-sm whitespace-nowrap max-[22rem]:px-2 text-muted-foreground transition-colors duration-150 hover:text-foreground sm:px-3",
+                  "group relative flex h-14 items-center px-2.5 text-sm whitespace-nowrap max-[22rem]:px-2 text-muted-foreground transition-colors duration-150 hover:text-foreground sm:px-3",
                   active && "font-medium text-foreground",
                 )}
               >
                 {label}
+                {!active && (
+                  <span aria-hidden className="absolute inset-x-2.5 -bottom-px h-0.5 origin-left scale-x-0 bg-input transition-[scale] duration-150 ease-out group-hover:scale-x-100 sm:inset-x-3" />
+                )}
                 {active && <motion.span layoutId="nav-underline" className="absolute inset-x-2.5 -bottom-px h-0.5 bg-primary sm:inset-x-3" />}
               </Link>
             );

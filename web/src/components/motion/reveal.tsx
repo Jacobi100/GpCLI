@@ -8,7 +8,7 @@ export function Reveal({ children, delay = 0 }: { children: React.ReactNode; del
     <motion.div
       initial={{ opacity: 0, y: 12 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.4 }}
+      viewport={{ once: true, amount: "some" }}
       transition={{ duration: 0.35, ease: "easeOut", delay }}
     >
       {children}
