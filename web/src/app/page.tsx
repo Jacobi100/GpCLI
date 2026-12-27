@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { WorkedExample } from "@/components/landing/worked-example";
+import { GradePlayground } from "@/components/landing/grade-playground";
+import { Reveal } from "@/components/motion/reveal";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -23,30 +24,30 @@ export default function Home() {
     <div className="mx-auto max-w-6xl px-4 sm:px-6">
       <div className="grid items-center gap-10 py-10 sm:py-16 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-16 lg:py-24">
         <div>
-          <h1 className="text-4xl leading-[1.05] font-semibold tracking-tight sm:text-6xl">
+          <h1 className="rise text-4xl leading-[1.05] font-semibold tracking-tight sm:text-6xl">
             Your academic performance, calculated simply
           </h1>
-          <p className="mt-5 max-w-[46ch] text-lg text-muted-foreground">
+          <p className="rise mt-5 max-w-[46ch] text-lg text-muted-foreground [--rise:1]">
             Work out your GPA or CGPA on any university&apos;s grading scale. Enter your courses, units and grades, and see
             the result with its working.
           </p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+          <div className="rise mt-8 flex flex-col gap-3 [--rise:2] sm:flex-row">
             <Link href="/calculator?mode=gpa" className={cn(buttonVariants({ size: "lg" }))}>Calculate my GPA</Link>
             <Link href="/calculator?mode=cgpa" className={cn(buttonVariants({ size: "lg", variant: "outline" }))}>Calculate my CGPA</Link>
           </div>
-          <p className="mt-5 text-sm text-muted-foreground">
+          <p className="rise mt-5 text-sm text-muted-foreground [--rise:3]">
             No account required. Your calculations stay in your browser.
           </p>
         </div>
-        <WorkedExample />
+        <div className="rise [--bar-stagger:80ms] [--rise:2]"><GradePlayground /></div>
       </div>
 
       <section aria-label="Features" className="grid gap-8 border-t py-10 sm:grid-cols-3 sm:py-14">
-        {FEATURES.map(({ title, text }) => (
-          <div key={title}>
+        {FEATURES.map(({ title, text }, i) => (
+          <Reveal key={title} delay={i * 0.1}>
             <h2 className="font-semibold">{title}</h2>
             <p className="mt-1.5 text-muted-foreground">{text}</p>
-          </div>
+          </Reveal>
         ))}
       </section>
     </div>

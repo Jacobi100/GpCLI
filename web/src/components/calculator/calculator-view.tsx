@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { AnimatePresence } from "framer-motion";
 import { Plus } from "lucide-react";
+import { Collapse } from "@/components/motion/collapse";
 import { ScaleBar } from "@/components/grading/scale-bar";
 import { Button } from "@/components/ui/button";
 import { useAcademic, useSnapshot } from "@/hooks/use-academic";
@@ -23,6 +25,7 @@ export function CalculatorView() {
   const { state, result, label } = useAcademic();
   const { mode, scale, policy } = state;
   const [editingScale, setEditingScale] = useState(false);
+  const [activeCourse, setActiveCourse] = useState<string | null>(null);
   const [attempted, setAttempted] = useState(false);
 
   const semesters = activeSemesters(state);
@@ -68,25 +71,45 @@ export function CalculatorView() {
 
       <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_16rem] lg:gap-12">
         <div className="space-y-6 max-lg:pb-8">
-          <ScaleBar scale={scale} customScale={state.customScale} policy={policy} editing={editingScale} onEditingChange={setEditingScale} />
+          <ScaleBar
+            scale={scale}
+            customScale={state.customScale}
+            policy={policy}
+            editing={editingScale}
+            onEditingChange={setEditingScale}
+          />
 
           {mode === "cgpa" && <PriorRecordFields prior={state.prior} scale={scale} />}
 
-          {result.semesters.map((entry, index) => (
-            <SemesterCard
-              key={entry.semester.id}
-              result={entry}
-              index={index}
-              scale={scale}
-              policy={policy}
-              named={mode === "cgpa"}
-              removable={mode === "cgpa" && semesters.length > 1}
-              showMissing={attempted}
-            />
-          ))}
+          <div>
+            <AnimatePresence initial={false}>
+              {result.semesters.map((entry, index) => (
+                <Collapse key={entry.semester.id}>
+                  <div className="pb-6">
+                    <SemesterCard
+                      result={entry}
+                      index={index}
+                      scale={scale}
+                      policy={policy}
+                      named={mode === "cgpa"}
+                      removable={mode === "cgpa" && semesters.length > 1}
+                      showMissing={attempted}
+                      activeCourse={activeCourse}
+                      onActiveCourse={setActiveCourse}
+                    />
+                  </div>
+                </Collapse>
+              ))}
+            </AnimatePresence>
+          </div>
 
           {mode === "cgpa" && (
-            <Button id="add-semester" variant="outline" className="w-full border-dashed" onClick={() => focusSoon(`semester-${actions.addSemester()}`)}>
+            <Button
+              id="add-semester"
+              variant="outline"
+              className="w-full border-dashed"
+              onClick={() => focusSoon(`semester-${actions.addSemester()}`)}
+            >
               <Plus /> Add semester
             </Button>
           )}
@@ -94,7 +117,16 @@ export function CalculatorView() {
           <StorageSettings remember={remember} />
         </div>
 
-        <RunningTotal label={label} summary={result.overall} scale={scale} policy={policy} message={message} onCalculate={calculate} />
+        <RunningTotal
+          label={label}
+          summary={result.overall}
+          scale={scale}
+          policy={policy}
+          message={message}
+          activeCourse={activeCourse}
+          onActiveCourse={setActiveCourse}
+          onCalculate={calculate}
+        />
       </div>
     </div>
   );

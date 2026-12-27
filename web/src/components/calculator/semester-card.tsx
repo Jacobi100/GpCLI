@@ -1,8 +1,10 @@
 "use client";
 
+import { AnimatePresence } from "framer-motion";
 import { ClipboardPaste, Plus, Trash2 } from "lucide-react";
 import type { CalculationPolicy, GradingScale } from "@/types/academic";
 import type { SemesterResult } from "@/lib/calculations/engine";
+import { RollingNumber } from "@/components/motion/rolling-number";
 import { Button } from "@/components/ui/button";
 import { formatAverage, formatNumber } from "@/lib/format";
 import { unitsOf } from "@/lib/calculations/average";
@@ -21,9 +23,21 @@ interface SemesterCardProps {
   named: boolean;
   removable: boolean;
   showMissing: boolean;
+  activeCourse: string | null;
+  onActiveCourse: (id: string | null) => void;
 }
 
-export function SemesterCard({ result, index, scale, policy, named, removable, showMissing }: SemesterCardProps) {
+export function SemesterCard({
+  result,
+  index,
+  scale,
+  policy,
+  named,
+  removable,
+  showMissing,
+  activeCourse,
+  onActiveCourse,
+}: SemesterCardProps) {
   const { semester, summary } = result;
   const title = named ? semester.name || `Semester ${index + 1}` : "Courses";
   const addCourse = () => focusSoon(`code-${actions.addCourse(semester.id)}`);
@@ -47,7 +61,11 @@ export function SemesterCard({ result, index, scale, policy, named, removable, s
         )}
         <p className="shrink-0 text-sm text-muted-foreground">
           <span className="max-sm:sr-only">{formatNumber(unitsOf(summary.totals))} units, </span>
-          GPA <span className="font-semibold text-foreground">{formatAverage(summary.average, policy.decimals)}</span>
+          GPA{" "}
+          <RollingNumber
+            text={formatAverage(summary.average, policy.decimals)}
+            className="font-semibold text-foreground"
+          />
         </p>
         {removable && (
           <Button
@@ -76,30 +94,42 @@ export function SemesterCard({ result, index, scale, policy, named, removable, s
       </div>
 
       <ul>
-        {semester.courses.map((course, i) => (
-          <CourseRow
-            key={course.id}
-            course={course}
-            semesterId={semester.id}
-            name={named ? `${title}, course ${i + 1}` : `Course ${i + 1}`}
-            scale={scale}
-            policy={policy}
-            showMissing={showMissing}
-            example={index === 0 && i === 0}
-            onEnter={() => {
-              const next = semester.courses[i + 1];
-              if (next) focusSoon(`code-${next.id}`);
-              else addCourse();
-            }}
-          />
-        ))}
+        <AnimatePresence initial={false}>
+          {semester.courses.map((course, i) => (
+            <CourseRow
+              key={course.id}
+              course={course}
+              semesterId={semester.id}
+              name={named ? `${title}, course ${i + 1}` : `Course ${i + 1}`}
+              scale={scale}
+              policy={policy}
+              showMissing={showMissing}
+              example={index === 0 && i === 0}
+              active={activeCourse === course.id}
+              onActiveChange={onActiveCourse}
+              onEnter={() => {
+                const next = semester.courses[i + 1];
+                if (next) focusSoon(`code-${next.id}`);
+                else addCourse();
+              }}
+            />
+          ))}
+        </AnimatePresence>
       </ul>
 
       <div className="flex flex-wrap gap-1 border-t p-2">
         <Button variant="outline" size="sm" onClick={addCourse}>
           <Plus /> Add course
         </Button>
-        <PasteDialog semesterId={semester.id} scale={scale} trigger={<><ClipboardPaste /> Paste a list</>} />
+        <PasteDialog
+          semesterId={semester.id}
+          scale={scale}
+          trigger={
+            <>
+              <ClipboardPaste /> Paste a list
+            </>
+          }
+        />
       </div>
     </section>
   );

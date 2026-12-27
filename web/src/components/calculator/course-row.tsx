@@ -2,10 +2,19 @@
 
 import { Copy, Ellipsis, Trash2 } from "lucide-react";
 import type { CalculationPolicy, Course, CourseStatus, GradingScale } from "@/types/academic";
+import { Collapse } from "@/components/motion/collapse";
+import { RollingNumber } from "@/components/motion/rolling-number";
 import { Button } from "@/components/ui/button";
 import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuRadioGroup, DropdownMenuRadioItem,
-  DropdownMenuSeparator, DropdownMenuTrigger, DropdownMenuGroup, DropdownMenuLabel,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+  DropdownMenuGroup,
+  DropdownMenuLabel,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
@@ -37,10 +46,24 @@ interface CourseRowProps {
   showMissing: boolean;
   /** Shows a sample code as the hint. First row only, so it isn't mistaken for data. */
   example: boolean;
+  /** Lit up together with this course's bar in the chart. */
+  active: boolean;
+  onActiveChange: (id: string | null) => void;
   onEnter: () => void;
 }
 
-export function CourseRow({ course, semesterId, name, scale, policy, showMissing, example, onEnter }: CourseRowProps) {
+export function CourseRow({
+  course,
+  semesterId,
+  name,
+  scale,
+  policy,
+  showMissing,
+  example,
+  active,
+  onActiveChange,
+  onEnter,
+}: CourseRowProps) {
   const update = (change: Partial<Course>) => actions.updateCourse(semesterId, course.id, change);
   const grade = resolveGrade(course, scale);
   const counts = isEligible(course, policy);
@@ -62,137 +85,163 @@ export function CourseRow({ course, semesterId, name, scale, policy, showMissing
   };
 
   return (
-    <li className="border-t px-3 py-3 md:py-1.5">
-      <div className={cn("space-y-2 md:items-center md:space-y-0", ROW_COLUMNS)}>
-        <div className="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-2 md:contents">
-          <Input
-            id={`code-${course.id}`}
-            value={course.code}
-            onChange={(event) => update({ code: event.target.value })}
-            onKeyDown={onKeyDown}
-            aria-label={`${name}: course code`}
-            placeholder={example ? "e.g. MTH101" : "Code"}
-            autoComplete="off"
-            autoCapitalize="characters"
-            spellCheck={false}
-            maxLength={20}
-          />
-          <Input
-            value={course.title}
-            onChange={(event) => update({ title: event.target.value })}
-            onKeyDown={onKeyDown}
-            aria-label={`${name}: course title, optional`}
-            placeholder="Title (optional)"
-            autoComplete="off"
-            maxLength={80}
-          />
-        </div>
-
-        <div className="grid grid-cols-[5.75rem_minmax(0,1fr)_4.5rem_2.75rem] items-center gap-2 md:contents">
-          <div className="relative">
+    <Collapse as="li"
+      onPointerEnter={() => onActiveChange(course.id)}
+      onPointerLeave={() => onActiveChange(null)}
+      onFocus={() => onActiveChange(course.id)}
+      onBlur={() => onActiveChange(null)}
+    >
+      <div className={cn("border-t px-3 py-3 transition-colors duration-150 md:py-1.5", active && "bg-muted/70")}>
+        <div className={cn("space-y-2 md:items-center md:space-y-0", ROW_COLUMNS)}>
+          <div className="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-2 md:contents">
             <Input
-              value={course.units}
-              onChange={(event) => update({ units: event.target.value })}
+              id={`code-${course.id}`}
+              value={course.code}
+              onChange={(event) => update({ code: event.target.value })}
               onKeyDown={onKeyDown}
-              aria-label={`${name}: credit units`}
-              aria-invalid={Boolean(unitsError)}
-              aria-describedby={unitsError ? errorId : undefined}
-              inputMode="decimal"
+              aria-label={`${name}: course code`}
+              placeholder={example ? "e.g. MTH101" : "Code"}
               autoComplete="off"
-              maxLength={5}
-              className="pr-11 md:pr-2.5"
+              autoCapitalize="characters"
+              spellCheck={false}
+              maxLength={20}
             />
-            <span aria-hidden className="pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-sm text-muted-foreground md:hidden">
-              units
-            </span>
+            <Input
+              value={course.title}
+              onChange={(event) => update({ title: event.target.value })}
+              onKeyDown={onKeyDown}
+              aria-label={`${name}: course title, optional`}
+              placeholder="Title (optional)"
+              autoComplete="off"
+              maxLength={80}
+            />
           </div>
 
-          {scale.entryMode === "grade" ? (
-            <NativeSelect
-              value={course.gradeId}
-              onChange={(event) => update({ gradeId: event.target.value })}
-              aria-label={`${name}: grade`}
-              aria-invalid={Boolean(gradeError)}
-              aria-describedby={gradeError ? errorId : undefined}
-              className="w-full"
-            >
-              <NativeSelectOption value="">Grade</NativeSelectOption>
-              {scale.grades.map((entry) => (
-                <NativeSelectOption key={entry.id} value={entry.id}>
-                  {entry.symbol}
-                </NativeSelectOption>
-              ))}
-            </NativeSelect>
-          ) : (
+          <div className="grid grid-cols-[5.75rem_minmax(0,1fr)_4.5rem_2.75rem] items-center gap-2 md:contents">
             <div className="relative">
               <Input
-                value={course.mark}
-                onChange={(event) => update({ mark: event.target.value })}
+                value={course.units}
+                onChange={(event) => update({ units: event.target.value })}
                 onKeyDown={onKeyDown}
-                aria-label={`${name}: ${scale.entryMode === "percentage" ? "percentage" : `mark out of ${scale.maxPoints}`}`}
-                aria-invalid={Boolean(gradeError)}
-                aria-describedby={gradeError ? errorId : undefined}
+                aria-label={`${name}: credit units`}
+                aria-invalid={Boolean(unitsError)}
+                aria-describedby={unitsError ? errorId : undefined}
                 inputMode="decimal"
                 autoComplete="off"
-                maxLength={6}
-                className="pr-10"
+                maxLength={5}
+                className="pr-11 md:pr-2.5"
               />
-              <span aria-hidden className="pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-sm text-muted-foreground">
-                {scale.entryMode === "percentage" ? "%" : `/${formatNumber(scale.maxPoints)}`}
+              <span
+                aria-hidden
+                className="pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-sm text-muted-foreground md:hidden"
+              >
+                units
               </span>
             </div>
-          )}
 
-          <p className="text-right text-sm md:pr-2">
-            {!counts ? (
-              <span className="text-muted-foreground">{course.status === "transfer" ? "Transfer" : STATUS_LABELS[course.status]}</span>
-            ) : grade ? (
-              <>
-                {scale.entryMode === "percentage" && <span className="mr-1.5 text-muted-foreground">{grade.label}</span>}
-                <span className="sr-only">Grade point </span>
-                <span className="font-medium">{formatNumber(grade.points)}</span>
-              </>
+            {scale.entryMode === "grade" ? (
+              <NativeSelect
+                value={course.gradeId}
+                onChange={(event) => update({ gradeId: event.target.value })}
+                aria-label={`${name}: grade`}
+                aria-invalid={Boolean(gradeError)}
+                aria-describedby={gradeError ? errorId : undefined}
+                className="w-full"
+              >
+                <NativeSelectOption value="">Grade</NativeSelectOption>
+                {scale.grades.map((entry) => (
+                  <NativeSelectOption key={entry.id} value={entry.id}>
+                    {entry.symbol}
+                  </NativeSelectOption>
+                ))}
+              </NativeSelect>
             ) : (
-              <span aria-hidden className="text-muted-foreground">–</span>
-            )}
-          </p>
-
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              render={<Button variant="ghost" size="icon" className="text-muted-foreground" aria-label={`${name}: more actions`} />}
-            >
-              <Ellipsis />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem onClick={() => actions.duplicateCourse(semesterId, course.id)}>
-                <Copy /> Duplicate
-              </DropdownMenuItem>
-              <DropdownMenuItem variant="destructive" onClick={() => actions.removeCourse(semesterId, course.id)}>
-                <Trash2 /> Remove
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuGroup>
-                <DropdownMenuLabel>Course status</DropdownMenuLabel>
-                <DropdownMenuRadioGroup
-                  value={course.status}
-                  onValueChange={(status) => update({ status: status as CourseStatus })}
+              <div className="relative">
+                <Input
+                  value={course.mark}
+                  onChange={(event) => update({ mark: event.target.value })}
+                  onKeyDown={onKeyDown}
+                  aria-label={`${name}: ${scale.entryMode === "percentage" ? "percentage" : `mark out of ${scale.maxPoints}`}`}
+                  aria-invalid={Boolean(gradeError)}
+                  aria-describedby={gradeError ? errorId : undefined}
+                  inputMode="decimal"
+                  autoComplete="off"
+                  maxLength={6}
+                  className="pr-10"
+                />
+                <span
+                  aria-hidden
+                  className="pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-sm text-muted-foreground"
                 >
-                  {Object.entries(STATUS_LABELS).map(([value, label]) => (
-                    <DropdownMenuRadioItem key={value} value={value}>
-                      {label}
-                    </DropdownMenuRadioItem>
-                  ))}
-                </DropdownMenuRadioGroup>
-              </DropdownMenuGroup>
-            </DropdownMenuContent>
-          </DropdownMenu>
+                  {scale.entryMode === "percentage" ? "%" : `/${formatNumber(scale.maxPoints)}`}
+                </span>
+              </div>
+            )}
+
+            <p className="text-right text-sm md:pr-2">
+              {!counts ? (
+                <span className="text-muted-foreground">
+                  {course.status === "transfer" ? "Transfer" : STATUS_LABELS[course.status]}
+                </span>
+              ) : grade ? (
+                <>
+                  {scale.entryMode === "percentage" && (
+                    <span className="mr-1.5 text-muted-foreground">{grade.label}</span>
+                  )}
+                  <span className="sr-only">Grade point </span>
+                  <RollingNumber text={formatNumber(grade.points)} className="font-medium" />
+                </>
+              ) : (
+                <span aria-hidden className="text-muted-foreground">
+                  –
+                </span>
+              )}
+            </p>
+
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                render={
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="text-muted-foreground"
+                    aria-label={`${name}: more actions`}
+                  />
+                }
+              >
+                <Ellipsis />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onClick={() => actions.duplicateCourse(semesterId, course.id)}>
+                  <Copy /> Duplicate
+                </DropdownMenuItem>
+                <DropdownMenuItem variant="destructive" onClick={() => actions.removeCourse(semesterId, course.id)}>
+                  <Trash2 /> Remove
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuGroup>
+                  <DropdownMenuLabel>Course status</DropdownMenuLabel>
+                  <DropdownMenuRadioGroup
+                    value={course.status}
+                    onValueChange={(status) => update({ status: status as CourseStatus })}
+                  >
+                    {Object.entries(STATUS_LABELS).map(([value, label]) => (
+                      <DropdownMenuRadioItem key={value} value={value}>
+                        {label}
+                      </DropdownMenuRadioItem>
+                    ))}
+                  </DropdownMenuRadioGroup>
+                </DropdownMenuGroup>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
         </div>
+        {errorText && (
+          <p id={errorId} className="pt-1.5 pb-1 text-sm text-destructive">
+            {errorText}
+          </p>
+        )}
       </div>
-      {errorText && (
-        <p id={errorId} className="pt-1.5 pb-1 text-sm text-destructive">
-          {errorText}
-        </p>
-      )}
-    </li>
+    </Collapse>
   );
 }

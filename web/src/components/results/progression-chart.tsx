@@ -1,6 +1,7 @@
 "use client";
 
 import { Bar, CartesianGrid, ComposedChart, LabelList, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { useReducedMotion } from "framer-motion";
 import type { SemesterResult } from "@/lib/calculations/engine";
 import { formatAverage } from "@/lib/format";
 
@@ -11,6 +12,7 @@ interface ProgressionChartProps {
 }
 
 export default function ProgressionChart({ semesters, maxPoints, decimals }: ProgressionChartProps) {
+  const moving = !useReducedMotion();
   const data = semesters.map(({ semester, summary, cumulative }, i) => ({
     name: semester.name || `Semester ${i + 1}`,
     gpa: summary.average,
@@ -44,8 +46,8 @@ export default function ProgressionChart({ semesters, maxPoints, decimals }: Pro
                 ) : null
               }
             />
-            <Bar dataKey="gpa" fill="var(--chart-bar)" maxBarSize={24} radius={[4, 4, 0, 0]} isAnimationActive={false} />
-            <Line dataKey="cgpa" type="linear" connectNulls stroke="var(--chart-line)" strokeWidth={2} isAnimationActive={false}
+            <Bar dataKey="gpa" fill="var(--chart-bar)" maxBarSize={24} radius={[4, 4, 0, 0]} isAnimationActive={moving} animationDuration={500} animationEasing="ease-out" />
+            <Line dataKey="cgpa" type="linear" connectNulls stroke="var(--chart-line)" strokeWidth={2} isAnimationActive={moving} animationBegin={250} animationDuration={700} animationEasing="ease-out"
               dot={{ r: 4, fill: "var(--chart-line)", stroke: "var(--background)", strokeWidth: 2 }}
               activeDot={{ r: 5, fill: "var(--chart-line)", stroke: "var(--background)", strokeWidth: 2 }}>
               <LabelList

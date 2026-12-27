@@ -2,12 +2,12 @@ import type { Metadata, Viewport } from "next";
 import { GeistSans } from "geist/font/sans";
 import { SiteHeader } from "@/components/layout/site-header";
 import { UndoToast } from "@/components/layout/undo-toast";
+import { MotionProvider } from "@/components/motion/motion-provider";
 import "./globals.css";
 
 export const metadata: Metadata = {
   title: { default: "Gradepoint: GPA and CGPA calculator", template: "%s | Gradepoint" },
-  description:
-    "Work out your GPA or CGPA on any grading scale. No account, and your grades never leave your browser.",
+  description: "Work out your GPA or CGPA on any grading scale. No account, and your grades never leave your browser.",
 };
 
 export const viewport: Viewport = {
@@ -29,11 +29,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           Skip to content
         </a>
-        <SiteHeader />
-        <main id="main" tabIndex={-1} className="flex-1 outline-none">
-          {children}
-        </main>
-        <UndoToast />
+        <MotionProvider>
+          <SiteHeader />
+          <main id="main" tabIndex={-1} className="flex-1 outline-none">
+            {children}
+          </main>
+          <UndoToast />
+        </MotionProvider>
       </body>
     </html>
   );

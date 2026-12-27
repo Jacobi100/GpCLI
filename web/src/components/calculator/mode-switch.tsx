@@ -1,5 +1,6 @@
 "use client";
 
+import { motion } from "framer-motion";
 import type { CalculationMode } from "@/types/academic";
 import { actions } from "@/lib/storage/store";
 
@@ -15,11 +16,12 @@ export function ModeSwitch({ mode }: { mode: CalculationMode }) {
       {MODES.map(({ value, label, hint }) => (
         <label
           key={value}
-          className="flex min-h-10 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-md px-4 text-sm whitespace-nowrap text-muted-foreground has-checked:bg-card has-checked:text-foreground has-checked:ring-1 has-checked:ring-border has-focus-visible:outline-2 has-focus-visible:outline-ring"
+          className="relative flex min-h-10 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-md px-4 text-sm whitespace-nowrap text-muted-foreground transition-colors duration-150 hover:text-foreground has-checked:text-foreground has-focus-visible:outline-2 has-focus-visible:outline-ring"
         >
           <input type="radio" name="mode" value={value} checked={mode === value} onChange={() => actions.setMode(value)} className="sr-only" />
-          <span className="font-semibold">{label}</span>{" "}
-          <span className="max-[22rem]:sr-only">{hint}</span>
+          {mode === value && <motion.span layoutId="mode-thumb" className="absolute inset-0 rounded-md border bg-card" />}
+          <span className="relative font-semibold">{label}</span>{" "}
+          <span className="relative max-[22rem]:sr-only">{hint}</span>
         </label>
       ))}
     </fieldset>

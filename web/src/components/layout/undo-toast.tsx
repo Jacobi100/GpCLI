@@ -1,7 +1,7 @@
 "use client";
 
 import { X } from "lucide-react";
-import { AnimatePresence, MotionConfig, motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { useSnapshot } from "@/hooks/use-academic";
 import { actions } from "@/lib/storage/store";
 
@@ -9,7 +9,7 @@ import { actions } from "@/lib/storage/store";
 export function UndoToast() {
   const { undo } = useSnapshot();
   return (
-    <MotionConfig reducedMotion="user">
+    <>
       <p role="status" className="sr-only">
         {undo ? `${undo.message}. Undo is available.` : ""}
       </p>
@@ -41,6 +41,6 @@ export function UndoToast() {
           </motion.div>
         )}
       </AnimatePresence>
-    </MotionConfig>
+    </>
   );
 }

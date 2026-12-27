@@ -1,5 +1,7 @@
 "use client";
 
+import { PointsSkyline } from "@/components/charts/points-skyline";
+import { RollingNumber } from "@/components/motion/rolling-number";
 import { Button } from "@/components/ui/button";
 import type { Summary } from "@/lib/calculations/engine";
 import { qualityOf, unitsOf } from "@/lib/calculations/average";
@@ -12,11 +14,13 @@ interface RunningTotalProps {
   scale: GradingScale;
   policy: CalculationPolicy;
   message: string;
+  activeCourse: string | null;
+  onActiveCourse: (id: string | null) => void;
   onCalculate: () => void;
 }
 
 /** A side panel on wide screens, a bar at the bottom on phones. */
-export function RunningTotal({ label, summary, scale, policy, message, onCalculate }: RunningTotalProps) {
+export function RunningTotal({ label, summary, scale, policy, message, activeCourse, onActiveCourse, onCalculate }: RunningTotalProps) {
   const waiting = summary.outcomes.filter((outcome) => outcome.reason === "missing").length;
   const rows = [
     ["Units counted", formatNumber(unitsOf(summary.totals))],
@@ -32,15 +36,25 @@ export function RunningTotal({ label, summary, scale, policy, message, onCalcula
         <div>
           <p className="text-sm font-medium max-lg:text-xs">{label} so far</p>
           <p className="leading-none max-lg:mt-0.5 lg:mt-2">
-            <span className="text-3xl font-semibold tracking-tight proportional-nums lg:text-6xl">{formatAverage(summary.average, policy.decimals)}</span>
+            <RollingNumber text={formatAverage(summary.average, policy.decimals)} className="text-3xl font-semibold tracking-tight proportional-nums lg:text-6xl" />
             <span className="ml-1.5 text-sm text-muted-foreground">of {scale.maxPoints.toFixed(1)}</span>
           </p>
         </div>
-        <dl className="mt-6 mb-5 space-y-2 border-t pt-4 text-sm max-lg:hidden">
+        <div className="mt-6 max-lg:hidden">
+          <PointsSkyline
+            outcomes={summary.outcomes}
+            maxPoints={scale.maxPoints}
+            average={summary.average}
+            activeId={activeCourse}
+            onActiveChange={onActiveCourse}
+            onSelect={(id) => document.getElementById(`code-${id}`)?.focus()}
+          />
+        </div>
+        <dl className="mt-3 mb-5 space-y-2 border-t pt-4 text-sm max-lg:hidden">
           {rows.map(([name, value]) => (
             <div key={name} className="flex justify-between">
               <dt className="text-muted-foreground">{name}</dt>
-              <dd className="font-medium">{value}</dd>
+              <dd className="font-medium"><RollingNumber text={value} /></dd>
             </div>
           ))}
         </dl>

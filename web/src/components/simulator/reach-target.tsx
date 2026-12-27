@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { CalculationPolicy, GradingScale } from "@/types/academic";
+import { RollingNumber } from "@/components/motion/rolling-number";
 import { Input } from "@/components/ui/input";
 import type { Totals } from "@/lib/calculations/average";
 import { ceilTo, requiredAverage } from "@/lib/calculations/target";
@@ -45,13 +46,23 @@ export function ReachTarget({ scale, policy, current }: ReachTargetProps) {
           <Input value={units} onChange={(e) => setUnits(e.target.value)} inputMode="decimal" maxLength={6} autoComplete="off" aria-invalid={badUnits} aria-describedby="target-issue" />
         </label>
       </div>
+      <input
+        type="range"
+        min={0}
+        max={scale.maxPoints}
+        step={scale.maxPoints > 10 ? 0.1 : 0.05}
+        value={goal !== null && !badTarget ? goal : 0}
+        onChange={(e) => setTarget(Number(e.target.value).toFixed(2))}
+        aria-label="CGPA you want"
+        style={{ "--fill": `${((goal !== null && !badTarget ? goal : 0) / scale.maxPoints) * 100}%` } as React.CSSProperties}
+      />
       <p id="target-issue" className="text-sm text-destructive empty:hidden">
         {badTarget ? `Target must be from 0 to ${formatNumber(scale.maxPoints)}.` : badUnits ? "Units must be a number above 0." : ""}
       </p>
       {scale.classes.length > 0 && (
         <div className="flex flex-wrap gap-2">
           {[...scale.classes].sort((a, b) => b.min - a.min).slice(0, 3).map((entry) => (
-            <button key={entry.id} type="button" onClick={() => setTarget(entry.min.toFixed(2))} className="min-h-11 rounded-md border bg-card px-3 text-sm hover:bg-accent md:min-h-9">
+            <button key={entry.id} type="button" onClick={() => setTarget(entry.min.toFixed(2))} className="min-h-11 rounded-md border bg-card px-3 text-sm transition-[background-color,scale] duration-150 hover:bg-accent active:scale-96 md:min-h-9">
               {entry.name} ({entry.min.toFixed(2)})
             </button>
           ))}
@@ -64,7 +75,7 @@ export function ReachTarget({ scale, policy, current }: ReachTargetProps) {
         ) : outcome.kind === "possible" ? (
           <>
             <p className="flex flex-wrap items-baseline gap-x-3">
-              <span className="text-5xl font-semibold tracking-tight text-foreground proportional-nums">{formatAverage(ceilTo(outcome.needed, policy.decimals), policy.decimals)}</span>
+              <RollingNumber text={formatAverage(ceilTo(outcome.needed, policy.decimals), policy.decimals)} className="text-5xl font-semibold tracking-tight proportional-nums" />
               <span className="text-muted-foreground">GPA needed over {plural(remaining!, "unit")}</span>
             </p>
             <p className="mt-2 text-sm text-muted-foreground">

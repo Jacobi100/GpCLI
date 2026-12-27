@@ -19,7 +19,7 @@ export function SemesterBreakdown({ result, decimals, cumulative }: SemesterBrea
     <div className="divide-y rounded-lg border bg-card">
       {filled.map(({ semester, summary, cumulative: toDate }, i) => (
         <details key={semester.id} className="group" open={!cumulative}>
-          <summary className="flex min-h-14 flex-wrap items-center gap-x-6 gap-y-1 rounded-lg px-4 py-2 -outline-offset-2">
+          <summary className="flex min-h-14 flex-wrap items-center gap-x-6 gap-y-1 rounded-lg px-4 py-2 -outline-offset-2 transition-colors duration-150 hover:bg-muted">
             <span className="flex min-w-40 flex-1 items-center gap-2 font-medium">
               <ChevronRight aria-hidden className="size-4 shrink-0 text-muted-foreground group-open:rotate-90 print:hidden" />
               {cumulative ? semester.name || `Semester ${i + 1}` : "Courses"}

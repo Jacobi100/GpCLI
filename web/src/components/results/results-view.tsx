@@ -4,16 +4,18 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { ClassTrack } from "@/components/charts/class-track";
+import { RollingNumber } from "@/components/motion/rolling-number";
+import { SwapText } from "@/components/motion/swap-text";
 import { RulesDialog } from "@/components/calculator/rules-dialog";
 import { useAcademic } from "@/hooks/use-academic";
 import { qualityOf, unitsOf } from "@/lib/calculations/average";
 import { priorTotals } from "@/lib/calculations/engine";
-import { formatNumber, plural } from "@/lib/format";
+import { formatAverage, formatNumber, plural } from "@/lib/format";
 import { classFor } from "@/lib/grading/scale";
 import { activePrior } from "@/lib/storage/state";
 import { actions } from "@/lib/storage/store";
 import { cn } from "@/lib/utils";
-import { AnimatedNumber } from "./animated-number";
 import { ExportMenu } from "./export-menu";
 import { SemesterBreakdown } from "./semester-breakdown";
 
@@ -32,8 +34,12 @@ export function ResultsView() {
     return (
       <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
         <h1 className="text-2xl font-semibold tracking-tight">No results yet</h1>
-        <p className="mt-2 text-muted-foreground">Enter units and a grade for at least one course to see your {label}.</p>
-        <Link href="/calculator" className={cn(buttonVariants({ size: "lg" }), "mt-6")}>Enter courses</Link>
+        <p className="mt-2 text-muted-foreground">
+          Enter units and a grade for at least one course to see your {label}.
+        </p>
+        <Link href="/calculator" className={cn(buttonVariants({ size: "lg" }), "mt-6")}>
+          Enter courses
+        </Link>
       </div>
     );
   }
@@ -50,37 +56,52 @@ export function ResultsView() {
           <h1 className="text-lg font-medium">Your {label}</h1>
           <p className="mt-1 flex items-baseline gap-3">
             <span className="text-[clamp(5.5rem,24vw,11rem)] leading-[0.95] font-semibold tracking-tight proportional-nums">
-              <AnimatedNumber value={overall.average} decimals={policy.decimals} />
+              <RollingNumber text={formatAverage(overall.average, policy.decimals)} />
             </span>
             <span className="text-lg text-muted-foreground">of {scale.maxPoints.toFixed(1)}</span>
           </p>
-          {named && <p className="mt-3 text-2xl font-semibold tracking-tight">{named.name}</p>}
+          {named && (
+            <p className="mt-3 text-2xl font-semibold tracking-tight">
+              <SwapText text={named.name} />
+            </p>
+          )}
         </div>
 
         <div className="border-t pt-4 lg:mb-2">
-        <dl className="grid grid-cols-3 gap-4">
-          {[
-            ["Quality points", formatNumber(qualityOf(overall.totals))],
-            ["Credit units", formatNumber(unitsOf(overall.totals))],
-            ["Courses", String(overall.counted)],
-          ].map(([name, value]) => (
-            <div key={name}>
-              <dt className="text-sm text-muted-foreground">{name}</dt>
-              <dd className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">{value}</dd>
-            </div>
-          ))}
-        </dl>
+          <dl className="grid grid-cols-3 gap-4">
+            {[
+              ["Quality points", formatNumber(qualityOf(overall.totals))],
+              ["Credit units", formatNumber(unitsOf(overall.totals))],
+              ["Courses", String(overall.counted)],
+            ].map(([name, value]) => (
+              <div key={name}>
+                <dt className="text-sm text-muted-foreground">{name}</dt>
+                <dd className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">
+                  <RollingNumber text={value} />
+                </dd>
+              </div>
+            ))}
+          </dl>
           <p className="mt-4 text-sm text-muted-foreground">
-            {formatNumber(qualityOf(overall.totals))} quality points ÷ {plural(unitsOf(overall.totals), "unit")}, on the {scale.name}.
-            {hasPrior && " Includes your earlier CGPA and units."}
-            {notCounted > 0 && ` ${notCounted === 1 ? "1 course isn't" : `${notCounted} courses aren't`} counted; the reasons are below.`}
+            {formatNumber(qualityOf(overall.totals))} quality points ÷ {plural(unitsOf(overall.totals), "unit")}, on the{" "}
+            {scale.name}.{hasPrior && " Includes your earlier CGPA and units."}
+            {notCounted > 0 &&
+              ` ${notCounted === 1 ? "1 course isn't" : `${notCounted} courses aren't`} counted; the reasons are below.`}
           </p>
         </div>
       </section>
 
-      <div className="mt-8 flex flex-wrap items-center gap-2 print:hidden">
-        <Link href="/calculator" className={cn(buttonVariants())}>Edit courses</Link>
-        <RulesDialog policy={policy} trigger={<Button variant="outline" />} confirmLabel="Recalculate">Recalculate</RulesDialog>
+      <div className="mt-8">
+        <ClassTrack scale={scale} value={overall.average} decimals={policy.decimals} />
+      </div>
+
+      <div className="mt-6 flex flex-wrap items-center gap-2 print:hidden">
+        <Link href="/calculator" className={cn(buttonVariants())}>
+          Edit courses
+        </Link>
+        <RulesDialog policy={policy} trigger={<Button variant="outline" />} confirmLabel="Recalculate">
+          Recalculate
+        </RulesDialog>
         <Button
           variant="outline"
           onClick={() => {
@@ -108,7 +129,11 @@ export function ResultsView() {
       )}
 
       <p className="mt-10 text-sm text-muted-foreground print:hidden">
-        Planning ahead? <Link href="/simulator" className="text-primary underline underline-offset-4">See what your next grades would do</Link>.
+        Planning ahead?{" "}
+        <Link href="/simulator" className="text-primary underline underline-offset-4">
+          See what your next grades would do
+        </Link>
+        .
       </p>
     </div>
   );
